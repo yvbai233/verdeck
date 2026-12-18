@@ -24,6 +24,9 @@ jobs:
           git init --object-format=sha256 .
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
           git fetch --depth=1 origin "${{ github.ref }}"
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            git fetch --depth=1 origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+          fi
           git checkout --force "${{ github.sha }}" 2>/dev/null || git checkout --force FETCH_HEAD
 
       - name: Set up JDK 17
@@ -100,10 +103,18 @@ jobs:
       - name: Prepare APK artifact
         run: |
           mkdir -p dist
-          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
-            cp android/app/build/outputs/apk/release/app-release.apk dist/verdeck-release.apk
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            if [ ! -f android/app/build/outputs/apk/release/app-release.apk ]; then
+              echo "ERROR: Signed app-release.apk was not produced. Configure KEYSTORE_BASE64 and signing secrets before tagging a release." >&2
+              exit 1
+            fi
+            cp android/app/build/outputs/apk/release/app-release.apk "dist/verdeck-${GITHUB_REF_NAME}-arm64-v8a.apk"
           else
-            cp android/app/build/outputs/apk/release/app-release-unsigned.apk dist/verdeck-release-unsigned.apk
+            if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+              cp android/app/build/outputs/apk/release/app-release.apk dist/verdeck-release.apk
+            else
+              cp android/app/build/outputs/apk/release/app-release-unsigned.apk dist/verdeck-release-unsigned.apk
+            fi
           fi
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
           ls -lh dist/
@@ -119,6 +130,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" dist/* \
-            --title "VerDeck ${GITHUB_REF_NAME}" \
-            --generate-notes
+          NOTES_FILE="$(mktemp)"
+          if [ "$(git cat-file -t "refs/tags/${GITHUB_REF_NAME}" 2>/dev/null || echo commit)" = "tag" ]; then
+            git for-each-ref --format='%(contents)' "refs/tags/${GITHUB_REF_NAME}" > "$NOTES_FILE"
+          fi
+          if [ -s "$NOTES_FILE" ] && grep -q '[^[:space:]]' "$NOTES_FILE"; then
+            gh release create "${GITHUB_REF_NAME}" dist/* \
+              --repo "${{ github.repository }}" \
+              --title "版匣 (VerDeck) ${GITHUB_REF_NAME}" \
+              --notes-file "$NOTES_FILE"
+          else
+            gh release create "${GITHUB_REF_NAME}" dist/* \
+              --repo "${{ github.repository }}" \
+              --title "版匣 (VerDeck) ${GITHUB_REF_NAME}" \
+              --generate-notes
+          fi
