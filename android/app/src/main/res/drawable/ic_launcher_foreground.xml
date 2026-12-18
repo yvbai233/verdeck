@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Stacked precision deck plates (Swiss utility motif) -->
+    <path
+        android:fillColor="#2D3C52"
+        android:pathData="M34,29h40c2.2,0 4,1.8 4,4v5H30v-5c0,-2.2 1.8,-4 4,-4z" />
+    <path
+        android:fillColor="#4E77D6"
+        android:pathData="M30,41h48c2.2,0 4,1.8 4,4v6H26v-6c0,-2.2 1.8,-4 4,-4z" />
+    <path
+        android:fillColor="#F4F7FB"
+        android:pathData="M28,53h52c2.2,0 4,1.8 4,4v18c0,2.2 -1.8,4 -4,4H28c-2.2,0 -4,-1.8 -4,-4V57c0,-2.2 1.8,-4 4,-4z" />
+    <!-- Precision version rule & emerald update indicator -->
+    <path
+        android:fillColor="#1D5BF0"
+        android:pathData="M33,62h24v3.5H33z" />
+    <path
+        android:fillColor="#8C99AB"
+        android:pathData="M33,69.5h15v2.8H33z" />
+    <path
+        android:fillColor="#18B67D"
+        android:pathData="M71,66m-5.5,0a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0" />
+</vector>

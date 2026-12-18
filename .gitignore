@@ -1,0 +1,15 @@
+/dist/
+/keystore/
+*.jks
+*.keystore
+**/keystore.properties
+android/local.properties
+*.apk
+*.aab
+*.so
+rust/**/target/
+android/.gradle/
+android/**/build/
+android/app/src/main/jniLibs/
+.idea/
+*.iml
